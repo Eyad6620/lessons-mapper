@@ -1,12 +1,13 @@
 {
-  "projectId": "carbide-zone-4c43l",
-  "appId": "1:466053118740:web:08dc571c1a06db9cfda001",
-  "apiKey": "AIzaSyC0UknZ4xJy_DMYSPU5HGL_O0Bsi9FATQk",
-  "authDomain": "carbide-zone-4c43l.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-lessonsmapper-cbf3fa88-307e-4c45-9287-d25301f4bbe8",
-  "storageBucket": "carbide-zone-4c43l.firebasestorage.app",
-  "messagingSenderId": "466053118740",
-  "measurementId": "",
+  "projectId": "lessons-mapper",
+  "appId": "1:887497785658:web:ae2b91c60276800304d003",
+  "apiKey": "AIzaSyDFj6l9agiP-G2-3qi271YXH0l5oRbsRP4",
+  "authDomain": "lessons-mapper.firebaseapp.com",
+  "databaseURL": "https://lessons-mapper-default-rtdb.firebaseio.com",
+  "firestoreDatabaseId": "(default)",
+  "storageBucket": "lessons-mapper.firebasestorage.app",
+  "messagingSenderId": "887497785658",
+  "measurementId": "G-2TQGNHGME4",
   "oAuthClientId": "466053118740-ivs5vcd5rr2kt1pedr7hc5g7509nnirm.apps.googleusercontent.com",
   "recaptchaSiteKey": ""
 }
