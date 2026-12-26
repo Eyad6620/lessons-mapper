@@ -56,6 +56,8 @@ function mapAuthErrorToArabic(
         message:
           providerType === 'facebook'
             ? 'تعذر التحقق من بيانات تطبيق فيسبوك في إعدادات Firebase.'
+            : providerType === 'google'
+              ? 'تعذر التحقق من بيانات تسجيل الدخول عبر Google. أعد المحاولة أو تحقق من إعداد مزود Google في Firebase.'
             : 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
         setupHint:
           providerType === 'facebook'
@@ -83,10 +85,14 @@ function mapAuthErrorToArabic(
         message:
           providerType === 'facebook'
             ? 'تسجيل الدخول بفيسبوك غير مُفعّل بعد في مشروع Firebase.'
+            : providerType === 'google'
+              ? 'تسجيل الدخول عبر Google غير مُفعّل في مشروع Firebase.'
             : 'لم يتم تفعيل طريقة تسجيل الدخول هذه بعد في إعدادات Firebase للمشروع.',
         setupHint:
           providerType === 'facebook'
             ? `لتشغيل فيسبوك: من Firebase Console (${firebaseConfig.projectId}) -> Authentication -> Sign-in method -> فعّل Facebook وأدخل App ID و App Secret من Meta for Developers، ثم أضف الرابط التالي في Valid OAuth Redirect URIs داخل تطبيق فيسبوك: ${authHandlerUrl}`
+            : providerType === 'google'
+              ? `من Firebase Console (${firebaseConfig.projectId}) -> Authentication -> Sign-in method، فعّل Google وتأكد من ضبط بريد دعم المشروع. أضف النطاق ${currentHost} إلى Authorized domains.`
             : `من لوحة تحكم Firebase -> Authentication -> Sign-in method، قم بتفعيل مزود الدخول المطلوب مع رابط إعادة التوجيه: ${authHandlerUrl}`,
       };
     case 'auth/unauthorized-domain':
@@ -100,7 +106,14 @@ function mapAuthErrorToArabic(
         setupHint:
           providerType === 'facebook'
             ? `تحقق من تفعيل Facebook في Firebase Console، ومن ضبط App Domains و Valid OAuth Redirect URIs (${authHandlerUrl}) في لوحة مطوري فيسبوك.`
+            : providerType === 'google'
+              ? `تحقق من تفعيل Google في Firebase Console (${firebaseConfig.projectId}) ومن إضافة النطاق ${currentHost} إلى Authorized domains.`
             : undefined,
+      };
+    case 'auth/invalid-oauth-client-id':
+      return {
+        message: 'إعداد عميل OAuth الخاص بتسجيل الدخول عبر Google غير صالح.',
+        setupHint: `تحقق من إعداد Google ضمن Firebase Console (${firebaseConfig.projectId}) -> Authentication -> Sign-in method، ومن أن OAuth client مرتبط بالمشروع نفسه.`,
       };
     case 'auth/network-request-failed':
       return { message: 'تعذر الاتصال بالشبكة. تحقق من اتصال الإنترنت ثم أعد المحاولة.' };
@@ -183,10 +196,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onAuthSuc
     setBusyProvider(providerType);
     try {
       const provider = providerType === 'google' ? googleProvider : facebookProvider;
-      const cred = await signInWithPopup(auth, provider);
-      if (cred.user.emailVerified) {
-        await syncUserProfileToFirestore(cred.user);
-      }
+      await signInWithPopup(auth, provider);
       onAuthSuccess?.();
       onClose();
     } catch (err) {

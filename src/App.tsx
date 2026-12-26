@@ -144,6 +144,9 @@ export default function App() {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setCurrentUser(user);
+      if (user) {
+        setIsAuthModalOpen(false);
+      }
       setAvatarFailed(false);
       setVerificationSent(false);
       setAuthReady(true);
