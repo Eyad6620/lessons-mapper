@@ -1,0 +1,135 @@
+export interface DirtyDozenCase {
+  id: number;
+  name: string;
+  path: string;
+  operation: 'get' | 'list' | 'create' | 'update' | 'delete';
+  authUid: string | null;
+  emailVerified: boolean;
+  payload?: Record<string, unknown>;
+  expectedResult: 'PERMISSION_DENIED';
+}
+
+export const DIRTY_DOZEN_CASES: DirtyDozenCase[] = [
+  {
+    id: 1,
+    name: 'Unauthenticated profile read',
+    path: '/users/user_1',
+    operation: 'get',
+    authUid: null,
+    emailVerified: false,
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 2,
+    name: 'Unauthenticated profile create',
+    path: '/users/user_1',
+    operation: 'create',
+    authUid: null,
+    emailVerified: false,
+    payload: { uid: 'user_1', displayName: 'Guest', provider: 'password' },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 3,
+    name: 'Cross-user profile read',
+    path: '/users/victim_uid',
+    operation: 'get',
+    authUid: 'attacker_uid',
+    emailVerified: true,
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 4,
+    name: 'Unverified email profile create',
+    path: '/users/user_1',
+    operation: 'create',
+    authUid: 'user_1',
+    emailVerified: false,
+    payload: { uid: 'user_1', displayName: 'Learner', provider: 'password' },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 5,
+    name: 'Shadow field privilege injection (isAdmin)',
+    path: '/users/user_1',
+    operation: 'create',
+    authUid: 'user_1',
+    emailVerified: true,
+    payload: { uid: 'user_1', displayName: 'Learner', provider: 'google.com', isAdmin: true },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 6,
+    name: 'UID spoofing in payload',
+    path: '/users/attacker_uid',
+    operation: 'create',
+    authUid: 'attacker_uid',
+    emailVerified: true,
+    payload: { uid: 'victim_uid', displayName: 'Attacker', provider: 'google.com' },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 7,
+    name: 'Oversized displayName (> 120 chars)',
+    path: '/users/user_1',
+    operation: 'create',
+    authUid: 'user_1',
+    emailVerified: true,
+    payload: { uid: 'user_1', displayName: 'A'.repeat(121), provider: 'google.com' },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 8,
+    name: 'Client-forged createdAt timestamp',
+    path: '/users/user_1',
+    operation: 'create',
+    authUid: 'user_1',
+    emailVerified: true,
+    payload: {
+      uid: 'user_1',
+      displayName: 'Learner',
+      provider: 'google.com',
+      createdAt: '2020-01-01T00:00:00Z',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 9,
+    name: 'Immutable createdAt/uid mutation on update',
+    path: '/users/user_1',
+    operation: 'update',
+    authUid: 'user_1',
+    emailVerified: true,
+    payload: { uid: 'different_uid', displayName: 'Renamed' },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 10,
+    name: 'Orphaned lesson create without parent /users/{userId}',
+    path: '/users/user_1/lessons/lesson_1',
+    operation: 'create',
+    authUid: 'user_1',
+    emailVerified: true,
+    payload: { id: 'lesson_1', ownerId: 'user_1', title: 'Orphan Lesson' },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 11,
+    name: 'Cross-user lessons list query',
+    path: '/users/victim_uid/lessons',
+    operation: 'list',
+    authUid: 'attacker_uid',
+    emailVerified: true,
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 12,
+    name: 'Malformed path ID injection',
+    path: '/users/user_1/lessons/bad..id',
+    operation: 'create',
+    authUid: 'user_1',
+    emailVerified: true,
+    payload: { id: 'bad..id', ownerId: 'user_1', title: 'Invalid ID' },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+];
